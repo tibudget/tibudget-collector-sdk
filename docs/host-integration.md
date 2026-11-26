@@ -10,7 +10,7 @@ The [collector guide](../README.md) documents the API used by collector authors.
 ## Host integration
 
 ```javascript
-import { createCollectorRuntime } from "tibudget-collector-sdk";
+import { createCollectorRuntime } from "@tibudget/collector-sdk";
 
 const runtime = createCollectorRuntime({
   call: request => platform.call(request),
@@ -133,8 +133,9 @@ npm pack --dry-run
 ```
 
 `npm run build` synchronizes the version constant with `package.json` and creates the
-standalone script. Synchronize the application's bundled resource explicitly after
-building. Registry publication and automatic application dependency integration are
+standalone script. Before packaging, `prepack` runs the build, syntax checks, tests and
+API documentation generation in that order. A failed step stops packaging.
+Synchronize the application's bundled resource explicitly after building. Registry publication and automatic application dependency integration are
 not configured. Keep the package private until publication is explicitly requested.
 
 Generated API documentation starts at `docs/api/index.html`. 

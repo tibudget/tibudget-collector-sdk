@@ -7,7 +7,8 @@ and test collectors.
 
 Plain ECMAScript modules and JSDoc; no TypeScript compilation or runtime dependencies.
 
-The SDK provides the lifecycle, services and utilities used to write Tibu collectors.
+The npm package is named `@tibudget/collector-sdk`. It provides the lifecycle, services
+and utilities used to write Tibu collectors.
 Import SDK classes from the `tibu` module supplied by the application or simulator:
 
 ```javascript
