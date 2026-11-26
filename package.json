@@ -1,0 +1,29 @@
+{
+  "name": "tibudget-collector-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "JavaScript SDK for collectors in the Tibu mobile application, developed by tibudget.com.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./tibu-collector-sdk.js": "./dist/tibu-collector-sdk.js"
+  },
+  "files": [
+    "src",
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js && node --check src/errors.js && node --check src/runtime.js && node --check src/contracts.js && node --check src/utils.js && node --check src/nextjs-utils.js",
+    "build": "node scripts/build.js",
+    "docs": "jsdoc -c jsdoc.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "jsdoc": "4.0.4"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+coverage/
+*.tgz
+dist/
+docs/api/
+
+# Local credentials, editor settings and agent configuration
+.aws/
+.codex/
+.agents/
+.idea/
+.env
+.env.*

@@ -1,0 +1,318 @@
+[
+  {
+    "test": "parse_nullInput_returnsNull",
+    "html": null,
+    "textContent": null,
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_emptyInput_returnsNull",
+    "html": "   ",
+    "textContent": "   ",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_htmlWithTagsAndEntities",
+    "html": "\n\t            <div class=\"price\">                <span>\n16,85&nbsp;€</span>            </div>    ",
+    "textContent": "\n\t                            \n16,85 €                ",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 16.85,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_amountWithoutSymbol_usesLocaleCurrency",
+    "html": "1 000",
+    "textContent": "1 000",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_amountWithoutSymbol_usLocale",
+    "html": "1000",
+    "textContent": "1000",
+    "locale": "en-US",
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_isoCurrency_overridesLocale",
+    "html": "100 USD",
+    "textContent": "100 USD",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 100.0,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_isoCurrency_overridesSymbolAndLocale",
+    "html": "$100 USD",
+    "textContent": "$100 USD",
+    "locale": "en-CA",
+    "expected": {
+      "amount": 100.0,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_dollarWithUsLocale",
+    "html": "$1,234.56",
+    "textContent": "$1,234.56",
+    "locale": "en-US",
+    "expected": {
+      "amount": 1234.56,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_dollarWithCanadaLocale",
+    "html": "$1,234.56",
+    "textContent": "$1,234.56",
+    "locale": "en-CA",
+    "expected": {
+      "amount": 1234.56,
+      "currencyCode": "CAD"
+    }
+  },
+  {
+    "test": "parse_euroSymbol_anyLocale",
+    "html": "€99.99",
+    "textContent": "€99.99",
+    "locale": "en-US",
+    "expected": {
+      "amount": 99.99,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_yenWithJapanLocale",
+    "html": "¥1200",
+    "textContent": "¥1200",
+    "locale": "ja-JP",
+    "expected": {
+      "amount": 1200.0,
+      "currencyCode": "JPY"
+    }
+  },
+  {
+    "test": "parse_poundWithUkLocale",
+    "html": "£75.50",
+    "textContent": "£75.50",
+    "locale": "en-GB",
+    "expected": {
+      "amount": 75.5,
+      "currencyCode": "GBP"
+    }
+  },
+  {
+    "test": "parse_negativeAmount",
+    "html": "-12,50 €",
+    "textContent": "-12,50 €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": -12.5,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_amountWithoutLocaleAndSymbol_returnsNullCurrency",
+    "html": "1000",
+    "textContent": "1000",
+    "locale": null,
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": null
+    }
+  },
+  {
+    "test": "parse_onlyText_returnsNull",
+    "html": "hello world",
+    "textContent": "hello world",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_onlyCurrencySymbol_returnsNull",
+    "html": "€",
+    "textContent": "€",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_onlyIsoCode_returnsNull",
+    "html": "EUR",
+    "textContent": "EUR",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_onlyHtml_returnsNull",
+    "html": "<div><span></span></div>",
+    "textContent": "",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_garbageCharacters_returnsNull",
+    "html": "@@@###!!!",
+    "textContent": "@@@###!!!",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_multipleSpacesBetweenDigits",
+    "html": "1   000   €",
+    "textContent": "1   000   €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_tabsAndNewlines",
+    "html": " \n\t1\t000\n€\n",
+    "textContent": " \n\t1\t000\n€\n",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_apostropheThousandsSeparator",
+    "html": "1'234.56 CHF",
+    "textContent": "1'234.56 CHF",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1234.56,
+      "currencyCode": "CHF"
+    }
+  },
+  {
+    "test": "parse_unicodeApostropheSeparator",
+    "html": "1’234,56 €",
+    "textContent": "1’234,56 €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1234.56,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_trailingDecimalSeparator",
+    "html": "12.",
+    "textContent": "12.",
+    "locale": "en-US",
+    "expected": {
+      "amount": 12.0,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_leadingDecimalSeparator",
+    "html": ".99 €",
+    "textContent": ".99 €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 0.99,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_multipleMinusSigns",
+    "html": "--12,50 €",
+    "textContent": "--12,50 €",
+    "locale": "fr-FR",
+    "expected": null
+  },
+  {
+    "test": "parse_plusSign",
+    "html": "+99.99 USD",
+    "textContent": "+99.99 USD",
+    "locale": "en-US",
+    "expected": {
+      "amount": 99.99,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_nestedHtmlWithNoise",
+    "html": " \n \t           <div>                <span class=\"price\">                    <b>  16,85&nbsp;€ </b>                </span>                <!-- comment -->            </div>  ",
+    "textContent": " \n \t                                                 16,85 €                                               ",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 16.85,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_htmlWithInlineStyles",
+    "html": "<span style='color:red'>99,90&nbsp;€</span>",
+    "textContent": "99,90 €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 99.9,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_nullLocale_noSymbol",
+    "html": "1000",
+    "textContent": "1000",
+    "locale": null,
+    "expected": {
+      "amount": 1000.0,
+      "currencyCode": null
+    }
+  },
+  {
+    "test": "parse_nullLocale_withIso",
+    "html": "100 EUR",
+    "textContent": "100 EUR",
+    "locale": null,
+    "expected": {
+      "amount": 100.0,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_weirdLocaleStillWorks",
+    "html": "100 USD",
+    "textContent": "100 USD",
+    "locale": "xx-YY",
+    "expected": {
+      "amount": 100.0,
+      "currencyCode": "USD"
+    }
+  },
+  {
+    "test": "parse_commaAsThousandsAndDecimalMixed",
+    "html": "1,234,56 €",
+    "textContent": "1,234,56 €",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 1234.56,
+      "currencyCode": "EUR"
+    }
+  },
+  {
+    "test": "parse_spacesEverywhere",
+    "html": "  €   1   2   3   ,   4   5  ",
+    "textContent": "  €   1   2   3   ,   4   5  ",
+    "locale": "fr-FR",
+    "expected": {
+      "amount": 123.45,
+      "currencyCode": "EUR"
+    }
+  }
+]
