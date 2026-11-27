@@ -23,6 +23,7 @@
     "test": "node --test",
     "check": "node --check src/dom.js && node --check src/index.js && node --check src/errors.js && node --check src/runtime.js && node --check src/contracts.js && node --check src/utils.js && node --check src/nextjs-utils.js",
     "build": "node scripts/build.js",
+    "predocs": "node scripts/clean-docs.js",
     "docs": "jsdoc -c jsdoc.json",
     "prepack": "npm run build && npm run check && npm test && npm run docs"
   },
