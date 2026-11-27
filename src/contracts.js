@@ -78,7 +78,7 @@
  * The host must serialize calls and must not enter the same JavaScript context concurrently.
  * @typedef {Object} CollectorRuntime
  * @property {string} SDK_VERSION SDK package version for the tibu module export.
- * @property {Object} utilities Utility exports containing the CollectorUtils and NextJSUtils classes.
+ * @property {Object} utilities Utility exports: CollectorUtils, NextJSUtils, DOMParser and parseHTML.
  * @property {Object} errors Collector error constructors exposed by the tibu module.
  * @property {function((Object|Function)):void} load Loads the collector.
  * @property {function(InitializationData):Promise<string>} initialize Initializes and captures results.

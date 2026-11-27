@@ -1,7 +1,24 @@
+import { DOMParser } from "./dom.js";
 import { CollectError } from "./errors.js";
 
 /** Portable collector helpers, implemented as static methods without an instance. */
 export class CollectorUtils {
+  /**
+   * Parses HTML into an isolated DOM document with CSS selectors and textContent.
+   * Parsing does not execute scripts, load resources or install browser globals.
+   * @param {string} html HTML response body or fragment.
+   * @returns {Document} Parsed document.
+   * @example
+   * const document = CollectorUtils.parseHTML(response.body);
+   * const title = CollectorUtils.elementToText(document.querySelector("h1"));
+   */
+  static parseHTML(html) {
+    if (typeof html !== "string") {
+      throw new TypeError("parseHTML: html must be a string");
+    }
+    return new DOMParser().parseFromString(html, "text/html");
+  }
+
   /**
    * Creates a secure random version 4 UUID.
    * Available during collector execution; always await the result.

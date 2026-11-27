@@ -20,7 +20,7 @@ test("SDK metadata and utility class reach collectors through source and standal
   }
   for (const runtime of [createCollectorRuntime({ shouldStop: () => false }), sandbox.__tibuRuntime]) {
     assert.equal(runtime.SDK_VERSION, packageData.version);
-    assert.deepEqual(Object.keys(runtime.utilities), ["CollectorUtils", "NextJSUtils"]);
+    assert.deepEqual(Object.keys(runtime.utilities), ["CollectorUtils", "NextJSUtils", "DOMParser", "parseHTML"]);
     const pushes = runtime.utilities.NextJSUtils.extractNextFlightPushes({
       querySelectorAll: () => [{ textContent: 'self.__next_f.push([1,"{\\\"rows\\\":[1]}"])' }]
     });

@@ -5,7 +5,8 @@ JavaScript SDK for collectors running in the Tibu mobile application, developed 
 is intended to be embedded in Tibu; compatible simulators can also use it to develop
 and test collectors.
 
-Plain ECMAScript modules and JSDoc; no TypeScript compilation or runtime dependencies.
+Plain ECMAScript modules and JSDoc; no TypeScript compilation. LinkeDOM is included
+for DOM parsing, so collectors and applications do not need to integrate a second library.
 
 The npm package is named `@tibudget/collector-sdk`. It provides the lifecycle, services
 and utilities used to write Tibu collectors.
@@ -181,6 +182,29 @@ await CollectorUtils.sleep(1000);
 Invalid arguments, service failures and cancelled operations reject the promise.
 `startOfDay` accounts for timezone changes; the first valid time may be after midnight.
 
+### Parse HTML
+
+Parse an HTTP response body with the bundled DOM parser:
+
+```javascript
+import { CollectorUtils } from "tibu";
+
+const document = CollectorUtils.parseHTML(response.body);
+const title = CollectorUtils.elementToText(document.querySelector("h1"));
+const price = CollectorUtils.elementToAmount(document.querySelector(".price"), "fr-FR");
+```
+
+`CollectorUtils.parseHTML(html)` is synchronous and returns a new isolated `Document`.
+CSS selectors, `textContent`, attributes and DOM traversal are available. Parsing does
+not execute page scripts or load remote resources. No global `window` or `document`
+is installed. LinkeDOM provides a DOM implementation for parsing; it does not provide
+a browser's rendering or networking environment.
+
+For existing DOM-style code, the `tibu` module also exports `DOMParser` and `parseHTML`.
+`new DOMParser().parseFromString(html, "text/html")` returns a document;
+`parseHTML(html)` returns a window-like object with a `.document` property.
+Prefer `CollectorUtils.parseHTML` when developing new collectors.
+
 ### Text and element helpers
 
 `CollectorUtils.elementToText(element[, defaultValue])` reads a DOM `Element` through
@@ -294,4 +318,5 @@ Flight references, binary frames and arbitrary JavaScript expressions are not re
 
 ## License
 
-This SDK is licensed under the [MIT License](LICENSE).
+This SDK is licensed under the [MIT License](LICENSE). Bundled components retain
+their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -100,7 +100,8 @@ created for that execution and release them afterwards.
 
 ## SDK exports and version
 
-Register `CollectorUtils` and `NextJSUtils` from `runtime.utilities`, all five error
+Register `CollectorUtils`, `NextJSUtils`, `DOMParser` and `parseHTML` from
+`runtime.utilities`, all five error
 constructors from `runtime.errors`, and `SDK_VERSION` from `runtime.SDK_VERSION` in
 the collector's `tibu` module. Use the class from that specific runtime's `utilities`;
 its asynchronous methods are bound to that execution's transport and stop handling.
@@ -115,13 +116,20 @@ existing collectors; it uses the same bound methods.
 The runtime also supplies the version as `context.sdkVersion` during initialization,
 overriding any same-named initialization input.
 
-DOM helpers consume `Element.textContent` and `Document.querySelectorAll`; the SDK
-does not install a DOM parser. Supply a compatible DOM implementation when collectors
-need HTML parsing.
+The standalone script includes LinkeDOM's self-contained worker build. No separate
+DOM script, Node module loader or browser globals are required. Collector authors can
+use `CollectorUtils.parseHTML` to obtain a document, or the `DOMParser` and `parseHTML`
+exports for DOM-style code. Do not install a second parser or global `window`/`document`.
+The npm module entry uses the same pinned `linkedom/worker` dependency, installed
+normally by npm. Keep `THIRD_PARTY_NOTICES.md` with redistributed artifacts; its full
+text is also embedded in the standalone script. When updating LinkeDOM, review the
+worker format, dependency license notices and engine compatibility tests.
 
 ## SDK development and artifacts
 
-Runtime modules use plain ECMAScript and JSDoc without runtime dependencies.
+Runtime modules use plain ECMAScript and JSDoc. LinkeDOM is the DOM dependency; its
+worker entry is embedded in the standalone artifact during the build. Build tooling
+uses Node 20.6 or newer (`import.meta.resolve`).
 
 ```sh
 npm install

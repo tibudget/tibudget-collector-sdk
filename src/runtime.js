@@ -1,3 +1,4 @@
+import { DOMParser, parseHTML } from "./dom.js";
 import { NextJSUtils } from "./nextjs-utils.js";
 import { SDK_VERSION } from "./version.js";
 import { CollectorUtils } from "./utils.js";
@@ -122,7 +123,7 @@ export function createCollectorRuntime(host) {
   return {
     errors,
     SDK_VERSION,
-    utilities: { CollectorUtils: RuntimeCollectorUtils, NextJSUtils },
+    utilities: { CollectorUtils: RuntimeCollectorUtils, NextJSUtils, DOMParser, parseHTML },
     /**
      * Loads a collector object or constructs its default-exported class without arguments.
      * @param {Object|Function} exportedCollector Collector with initialize and collect methods.

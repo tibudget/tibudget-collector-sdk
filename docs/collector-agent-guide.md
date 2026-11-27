@@ -29,6 +29,7 @@ Use an existing SDK method whenever its behavior matches the required operation.
 
 | Need | Preferred method | Important behavior |
 | --- | --- | --- |
+| Parse an HTML response | `parseHTML(html)` | Synchronous; returns an isolated `Document` with CSS selectors. |
 | Read an element's text | `elementToText(element[, defaultValue])` | Cleans `textContent`; missing required elements raise `CollectError`. |
 | Read an integer | `elementToInteger(element[, defaultValue])` | First signed integer, within signed 32-bit limits. |
 | Read a monetary amount | `elementToAmount(element[, locale[, defaultValue]])` | Returns `{ amount, currencyCode }`; currency may be `null`. |
@@ -48,11 +49,14 @@ Use an existing SDK method whenever its behavior matches the required operation.
 ### Required and optional values
 
 Pass actual DOM elements from `querySelector`, not HTML strings, to `elementTo*`.
-Use `htmlToText` for a string. The SDK does not parse a response into a DOM; use the
-DOM parser already provided by the collector project or execution environment.
-Do not assume a global browser `document` or invent an undocumented parsing service.
+Use `CollectorUtils.parseHTML(response.body)` to create a document with the SDK's
+bundled LinkeDOM parser. Do not install another DOM library or implement HTML parsing
+with regular expressions. Use `htmlToText` when only string cleanup is needed.
+Do not assume a global browser `document`; keep each parsed document local to its task.
+Parsing does not execute page scripts or fetch resources.
 
 ```javascript
+const document = CollectorUtils.parseHTML(response.body);
 const title = CollectorUtils.elementToText(document.querySelector("h1"));
 const optionalSubtitle = CollectorUtils.elementToText(document.querySelector(".subtitle"), "");
 const count = CollectorUtils.elementToInteger(document.querySelector(".count"));
@@ -61,7 +65,7 @@ const price = CollectorUtils.elementToAmount(document.querySelector(".price"), "
 const optionalPrice = CollectorUtils.elementToAmount(document.querySelector(".optional-price"), "fr-FR", null);
 ```
 
-Here `document` is an already parsed DOM document. Omitting a default makes extraction
+Here `response` is the HTTP response returned by `internetProvider`. Omitting a default makes extraction
 strict. A text default applies only when the element is absent; integer and amount
 defaults also apply when parsing fails. Use defaults only for fields that are actually
 optional. Do not silently turn a missing required price into zero or hide a changed
@@ -174,6 +178,7 @@ use masking helpers for approved display values and avoid logging sensitive valu
 Prefer the SDK's extraction helpers over regex-only parsers or script evaluation:
 
 ```javascript
+const document = CollectorUtils.parseHTML(response.body);
 const pushes = NextJSUtils.extractNextFlightPushes(document);
 const invoices = NextJSUtils.extractListByKey(pushes, "invoices");
 ```

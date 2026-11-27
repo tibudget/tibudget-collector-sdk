@@ -1,9 +1,10 @@
 # Regression tests
 
 Run `npm run build && npm test` to check source modules and the generated standalone
-artifact under Node. These checks do not establish compatibility with a native host
-engine or validate a DOM implementation: fixtures supply the `textContent` and
-`querySelectorAll` contracts used by the utilities.
+artifact under Node. `dom.test.js` also executes the standalone script in QuickJS
+WebAssembly, using the bundled LinkeDOM parser and real DOM elements. This does not
+replace validation in the mobile application's native engine and bridge. Other unit
+tests use small fixtures for the `textContent` and `querySelectorAll` contracts.
 
 ## Coverage
 
@@ -36,3 +37,11 @@ is performed by callers with ordinary array mapping.
 
 All fixtures are local and deterministic. Running these tests requires no network
 access, separate project checkout or additional runtime.
+
+## Bundled DOM verification
+
+`dom.test.js` checks module and standalone DOM parsing, CSS selectors, decoded entity
+text, isolation between documents and lack of script execution. All 34 amount fixtures
+and the complete synthetic Flight page are parsed with real DOM elements. The same
+scenarios run in QuickJS WebAssembly without Node or browser globals. QuickJS tooling
+is a development dependency only and is not included in the distributed artifact.
