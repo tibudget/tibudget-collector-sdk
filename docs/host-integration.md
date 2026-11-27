@@ -143,9 +143,57 @@ npm pack --dry-run
 `npm run build` synchronizes the version constant with `package.json` and creates the
 standalone script. Before packaging, `prepack` runs the build, syntax checks, tests and
 API documentation generation in that order. A failed step stops packaging.
-Synchronize the application's bundled resource explicitly after building. Registry publication and automatic application dependency integration are
-not configured. Keep the package private until publication is explicitly requested.
+Synchronize the application's bundled resource explicitly after building. Automatic
+application dependency integration is not configured. Publish only when explicitly requested.
 
 Generated API documentation starts at `docs/api/index.html`. 
 Passing Node tests alone does not establish compatibility with a native host engine; test
 the generated artifact in each supported engine before claiming compatibility.
+
+
+## Publishing to npm
+
+The `.github/workflows/publish.yml` workflow publishes stable versions when a `v*`
+tag is pushed. The tag must exactly match `v` followed by the version in
+`package.json` (for example, `v0.1.0`). Prerelease versions are rejected.
+The workflow runs on a GitHub-hosted runner with Node.js 24 and npm 11, installs
+locked dependencies, and publishes through npm Trusted Publishing (OIDC).
+The existing `prepack` hook builds the artifact, checks syntax, runs all tests
+(including QuickJS WebAssembly), and regenerates API documentation before upload.
+These checks do not replace validation in the native mobile engine.
+
+### One-time npm setup
+
+If the package does not exist on npm yet, publish its first version locally with
+`npm login` followed by `npm publish --access public`. Trusted Publishing is
+configured in the existing package's settings; do not trigger the workflow for
+that already published version.
+
+In the npm package settings, add a GitHub Actions trusted publisher with:
+
+- Organization or user: `tibudget`
+- Repository: `tibudget-collector-sdk`
+- Workflow filename: `publish.yml`
+- Environment name: leave empty
+- Allowed actions: enable direct publishing with `npm publish`, if shown
+
+No npm token or GitHub secret is needed. Complete the first automated publication
+within the activation window shown by npm; recreate an expired configuration.
+See https://docs.npmjs.com/trusted-publishers/ for the current setup requirements.
+
+### Release a new version
+
+Commit all intended changes, then update the version and create its Git tag:
+
+```sh
+npm version patch
+npm pack --dry-run
+git push origin HEAD
+git push origin v0.1.1
+```
+
+Replace `v0.1.1` with the tag created by `npm version`. Use `minor` or `major`
+instead of `patch` when appropriate. Inspect the Publish to npm workflow run on
+GitHub. A failed run can be rerun after correcting external configuration, as long
+as that version has not already been published. Published versions cannot be reused.
+This workflow does not create a GitHub Release.

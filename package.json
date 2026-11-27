@@ -2,6 +2,10 @@
   "name": "@tibudget/collector-sdk",
   "version": "0.1.0",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tibudget/tibudget-collector-sdk.git"
+  },
   "publishConfig": {
     "access": "public"
   },
