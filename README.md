@@ -123,7 +123,7 @@ Use the services supplied in the context for external operations:
 | `internetProvider` | `get`, `post` and `downloadFile` for HTTP requests. |
 | `counterpartyProvider` | `find(key, value)` to look up a counterparty UUID. |
 | `otpProvider` | `getCode(channel, keyword, pattern, prompt)` to request an authentication code. |
-| `pdfToolsProvider` | `extractText(reference)` to read a downloaded PDF. |
+| `pdfToolsProvider` | `createFile(base64)` to create a temporary PDF reference (SDK 0.1.1 and supporting host), then `extractText(reference)` to read it or a downloaded PDF. |
 | `isStopRequested` | Synchronous function to check whether collection should stop. |
 | `sdkVersion` | SDK version string available during this execution. |
 
@@ -320,3 +320,14 @@ Flight references, binary frames and arbitrary JavaScript expressions are not re
 
 This SDK is licensed under the [MIT License](LICENSE). Bundled components retain
 their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
+
+### Generic temporary files (SDK 0.1.2)
+
+`PDFToolsProvider.createFile(base64)` also accepts non-PDF bytes, including UTF-8 text
+attachments. The host decodes standard base64 without a data URL prefix, enforces
+50 MiB and returns an opaque reference to a temporary file. It does not infer or
+convert a document format; the file DTO must declare the real MIME type. Only PDF
+content can be passed to `extractText`. Unused created files are cleaned up on close;
+returned attachments remain available for import. The 0.1.1 local archive remains
+unchanged for PDF-only consumers. SDK 0.1.2 is built locally and not published.

@@ -28,6 +28,13 @@ const result = JSON.parse(await runtime.run("collect"));
 
 Hosts supply the JSON provider transport and synchronous stop flag. Native code still owns
 HTTP, permission checks, OTP, PDF processing, DTO decoding and file reference lifetime.
+
+Starting with SDK 0.1.1, handle `pdf.createFile` with one standard base64 argument.
+For the PDF-only 0.1.1 contract, validate the PDF header and 50 MiB limit.
+For 0.1.2, accept generic bytes within that size limit, write a temporary file and
+return a granted opaque reference. `pdf.extractText` continues to accept references
+only. Delete unused created files on disposal; keep files decoded into returned DTOs
+available to the importing host. Never expose a filesystem path as the capability.
 See the JSDoc `HostBindings` and provider contracts for arguments and response semantics.
 
 `npm run build` produces `dist/tibu-collector-sdk.js`, a standalone script using the existing
@@ -197,3 +204,14 @@ instead of `patch` when appropriate. Inspect the Publish to npm workflow run on
 GitHub. A failed run can be rerun after correcting external configuration, as long
 as that version has not already been published. Published versions cannot be reused.
 This workflow does not create a GitHub Release.
+
+
+### Generic temporary files (SDK 0.1.2)
+
+`PDFToolsProvider.createFile(base64)` also accepts non-PDF bytes, including UTF-8 text
+attachments. The host decodes standard base64 without a data URL prefix, enforces
+50 MiB and returns an opaque reference to a temporary file. It does not infer or
+convert a document format; the file DTO must declare the real MIME type. Only PDF
+content can be passed to `extractText`. Unused created files are cleaned up on close;
+returned attachments remain available for import. The 0.1.1 local archive remains
+unchanged for PDF-only consumers. SDK 0.1.2 is built locally and not published.

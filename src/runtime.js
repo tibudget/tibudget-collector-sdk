@@ -169,7 +169,10 @@ export function createCollectorRuntime(host) {
           PATTERN_6_DIGIT: "\\d{6}",
           getCode: (channel, keyword, pattern, prompt) => call("otp.getCode", [channel, keyword, pattern, prompt])
         }),
-        pdfToolsProvider: Object.freeze({ extractText: reference => call("pdf.extractText", [reference]) }),
+        pdfToolsProvider: Object.freeze({
+          createFile: base64 => call("pdf.createFile", [base64]),
+          extractText: reference => call("pdf.extractText", [reference])
+        }),
         runtimeTools: Object.freeze({
           randomUUID: () => RuntimeCollectorUtils.randomUUID(),
           startOfDay: (date, timeZoneId) => RuntimeCollectorUtils.startOfDay(date, timeZoneId),

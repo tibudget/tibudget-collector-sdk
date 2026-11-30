@@ -156,6 +156,12 @@ settings values are strings. Preserve previous account UUIDs and user choices.
 Use `context.internetProvider` for `get`, `post` and `downloadFile`,
 `counterpartyProvider.find` for counterparty lookup, `otpProvider.getCode` for
 verification codes and `pdfToolsProvider.extractText` for downloaded PDFs.
+SDK 0.1.1 also provides `await pdfToolsProvider.createFile(base64)` for APIs returning
+inline PDFs. Pass standard base64 without a data URL prefix; the decoded PDF must
+not exceed 50 MiB. The returned execution-scoped reference can be used with
+`extractText` and as a file DTO's `file` value. Hosts clean up unused created files
+and preserve returned attachments for import. A supporting host is required; do not
+implement filesystem access or persist capabilities in a collector.
 Read their signatures in [src/contracts.js](../src/contracts.js).
 
 Await service calls and check HTTP response codes. An HTTP failure is response data;
@@ -204,3 +210,14 @@ do not replace the SDK's execution binding with global mutable state.
 Before finishing, confirm that the implementation uses available SDK helpers, obeys
 the lifecycle and DTO contracts, preserves stored identities and has passed the
 relevant checks. Report concrete validation results and any environment limitations.
+
+
+### Generic temporary files (SDK 0.1.2)
+
+`PDFToolsProvider.createFile(base64)` also accepts non-PDF bytes, including UTF-8 text
+attachments. The host decodes standard base64 without a data URL prefix, enforces
+50 MiB and returns an opaque reference to a temporary file. It does not infer or
+convert a document format; the file DTO must declare the real MIME type. Only PDF
+content can be passed to `extractText`. Unused created files are cleaned up on close;
+returned attachments remain available for import. The 0.1.1 local archive remains
+unchanged for PDF-only consumers. SDK 0.1.2 is built locally and not published.

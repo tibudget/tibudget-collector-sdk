@@ -4,6 +4,36 @@ import { createCollectorRuntime, AccessDeny } from "../src/index.js";
 
 const data = () => ({ configuration: {}, settings: { checkpoint: "saved" }, previousAccounts: [], previousRecurringPayments: [] });
 
+test("PDF creation returns a file capability usable for extraction and attachments", async () => {
+  const calls = [];
+  const runtime = createCollectorRuntime({
+    shouldStop: () => false,
+    call: async request => {
+      const invocation = JSON.parse(request);
+      calls.push(invocation);
+      return JSON.stringify({ ok: true, value: invocation.method === "pdf.createFile" ? "tibu-file:created" : "Synthetic invoice" });
+    }
+  });
+  runtime.load({
+    initialize(context) { this.context = context; },
+    async collect() {
+      const file = await this.context.pdfToolsProvider.createFile("JVBERi1zeW50aGV0aWM=");
+      this.settings = { text: await this.context.pdfToolsProvider.extractText(file) };
+      this.transactions = [{ files: [{ file }] }];
+      return true;
+    }
+  });
+  await runtime.initialize(data());
+  const result = JSON.parse(await runtime.run("collect"));
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.snapshot.settings, { text: "Synthetic invoice" });
+  assert.equal(result.snapshot.transactions[0].files[0].file, "tibu-file:created");
+  assert.deepEqual(calls, [
+    { method: "pdf.createFile", arguments: ["JVBERi1zeW50aGV0aWM="] },
+    { method: "pdf.extractText", arguments: ["tibu-file:created"] }
+  ]);
+});
+
 test("providers preserve positional protocol arguments, values and typed rejections", async () => {
   const calls = [];
   const runtime = createCollectorRuntime({

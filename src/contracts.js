@@ -55,8 +55,11 @@
  */
 
 /**
- * PDF extraction accepts only references granted for this execution.
+ * File creation accepts standard base64 without a data URL prefix (50 MiB decoded maximum).
+ * Created file references may be read and attached only during this execution.
+ * Hosts clean up unused created files and keep returned attachments available for import.
  * @typedef {Object} PDFToolsProvider
+ * @property {function(string): Promise<string>} createFile Creates a temporary file and returns an opaque reference. PDFs require SDK 0.1.1; generic bytes require SDK 0.1.2 and a supporting host.
  * @property {function(string): Promise<string>} extractText Extracts text from a granted file reference.
  */
 
