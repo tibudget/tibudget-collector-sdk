@@ -33,16 +33,10 @@ jobs:
           registry-url: 'https://registry.npmjs.org/'
           package-manager-cache: false
 
-      - name: Verify tag matches a stable package version
-        run: |
-          node --input-type=module <<'JS'
-          import { readFileSync } from 'node:fs';
-          const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
-          const stableVersion = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
-          if (!stableVersion.test(version) || process.env.GITHUB_REF_NAME !== `v${version}`) {
-            throw new Error('Release tag must equal v<package.json version>, with a stable X.Y.Z version.');
-          }
-          JS
+      - name: Verify tag and SDK metadata
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node scripts/verify-release.mjs "$RELEASE_TAG"
 
       - name: Install npm with Trusted Publishing support
         run: npm install --global npm@11
@@ -51,5 +45,17 @@ jobs:
         run: npm ci
 
       # prepack builds, checks syntax, runs Node/QuickJS tests and regenerates docs.
-      - name: Publish public package using OIDC
-        run: npm publish --access public --registry=https://registry.npmjs.org/
+      - name: Build and verify package
+        run: npm pack
+
+      - name: Verify packaging did not change tracked files
+        run: |
+          git diff --exit-code HEAD
+          test -z "$(git ls-files --others --exclude-standard)"
+
+      - name: Publish verified public package using OIDC
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          npm publish "tibudget-collector-sdk-${version}.tgz" --ignore-scripts --access public --registry=https://registry.npmjs.org/

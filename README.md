@@ -22,6 +22,13 @@ AI agents developing collectors should follow the [agent guide](docs/collector-a
 Application and simulator developers can use the separate
 [integration guide](docs/host-integration.md).
 
+## Release
+
+Use `npm run release` to choose a version interactively, or
+`npm run release -- 0.1.2` to supply it directly. The command verifies and packages
+the SDK, then pushes the release commit and tag. GitHub Actions publishes to npm.
+See [SDK releases](docs/releasing.md) for prerequisites and recovery instructions.
+
 ## Collector lifecycle
 
 ### Entry point: understanding `export default`
